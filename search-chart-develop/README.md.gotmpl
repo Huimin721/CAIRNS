@@ -1,0 +1,13 @@
+{{ template "chart.header" . }}
+{{ template "chart.description" . }}
+
+### Architecture of Search Chart
+
+For full architeture overview please refer to our documentation [here](https://dug.readthedocs.io/en/latest/architecture/roger/).
+
+{{ template "chart.versionBadge" . }}{{ template "chart.typeBadge" . }}{{ template "chart.appVersionBadge" . }}
+
+> [!Note]
+> When installing you might notice a warning from bitnami postgres chart about the use of unknown postgres docker image, that warning is safe to ignore.
+
+{{ template "chart.valuesSection" . }}

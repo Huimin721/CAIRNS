@@ -1,0 +1,23 @@
+cairnsWebapp:
+  enabled: true
+  replicas: 1
+  root_path: /cairns
+  image:
+    repository: your-registry/cairns-webapp
+    tag: latest
+  config:
+    api_url: https://your-host.example.org/qvkg-app
+    app_title: CAIRNS Tool Explorer
+    subtitle: Evidence-grounded chat for ToolDB-backed discovery
+  service:
+    type: ClusterIP
+  apiPort: 8080
+  resources: {}
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/proxy-body-size: 10m
+    hosts:
+      - host: your-host.example.org
+    tls: []

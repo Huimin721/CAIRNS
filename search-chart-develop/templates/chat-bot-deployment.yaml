@@ -1,0 +1,71 @@
+{{ if .Values.chat.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "search.api.web.fullname" . }}-chat
+  labels:
+    app: {{ .Values.api.appName}}
+spec:
+  replicas: {{ .Values.chat.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.api.appName }}-chat
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.api.appName}}-chat
+    spec:
+      imagePullSecrets:
+        {{- toYaml .Values.api.deployment.imagePullSecrets | nindent 8 }}
+      containers:
+      - image: {{ .Values.chat.image.repository }}:{{ .Values.chat.image.tag }}
+        imagePullPolicy: {{ .Values.api.image.pullPolicy }}
+        name: {{ include "search.api.web.fullname" . }}-container
+        env:
+          - name: API_URL
+            value: {{ .Values.chat.config.api_url }}
+          - name: SCRIPT_NAME
+            value: {{ .Values.chat.root_path }}
+          - name: PUBLIC_URL
+            value: {{ .Values.chat.root_path }}
+
+        resources:
+          {{- toYaml .Values.chat.resources | nindent 10 }}
+{{ end }}
+---
+{{ if .Values.chat_2.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "search.api.web.fullname" . }}-chat-2
+  labels:
+    app: {{ .Values.api.appName}}
+spec:
+  replicas: {{ .Values.chat.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.api.appName }}-chat-2
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.api.appName}}-chat-2
+    spec:
+      imagePullSecrets:
+        {{- toYaml .Values.api.deployment.imagePullSecrets | nindent 8 }}
+      containers:
+      - image: {{ .Values.chat_2.image.repository }}:{{ .Values.chat_2.image.tag }}
+        imagePullPolicy: {{ .Values.api.image.pullPolicy }}
+        name: {{ include "search.api.web.fullname" . }}-container
+        env:
+          - name: API_URL
+            value: {{ .Values.chat_2.config.api_url }}
+          - name: SCRIPT_NAME
+            value: {{ .Values.chat_2.root_path }}
+          - name: PUBLIC_URL
+            value: {{ .Values.chat_2.root_path }}
+        ports:
+          - containerPort: {{ .Values.chat.apiPort }}
+
+        resources:
+          {{- toYaml .Values.chat_2.resources | nindent 10 }}
+{{ end }}

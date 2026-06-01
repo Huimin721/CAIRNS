@@ -1,0 +1,62 @@
+# CAIRNS frontend
+webapp/node_modules/
+webapp/build/
+webapp/.cache/
+webapp/.env
+webapp/.env.*
+
+# Node / npm
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+# CAIRNS runtime outputs
+output/
+logs/
+tmp/
+*.log
+
+# Qdrant local storage
+.qdrant_storage*/
+output/.qdrant_storage*/
+
+# ToolDB generated artifacts
+db_builder/output/
+*.sqlite
+*.sqlite3
+*.db
+
+# Large generated data / embeddings
+*.jsonl
+*with_embeddings*
+*embeddings*
+
+# Local OS/editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Local model/cache artifacts
+*.gguf
+*.bin
+*.safetensors
+models/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Local runtime env overrides (ports/models) — never commit
+.cairns_local.env
+.env
+.env.*
+
+# NOTE: ignore only GENERATED artifacts under these dirs, not the source code.
+# (An earlier version ignored the whole db_builder/ and webapp/ dirs, which
+#  would have dropped the build scripts from the repo.)
+db_builder/output/
+webapp/node_modules/
+webapp/build/
+output/

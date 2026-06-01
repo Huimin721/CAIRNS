@@ -1,0 +1,86 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: search-elastic-config
+  labels:
+    release: {{ .Release.Name | quote }}
+    chart: "{{ .Chart.Name }}"
+    app: "{{ template "search.fullname" . }}"
+data:
+  host: "{{ template "search.elasticsearch.masterService" . }}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: search-redis-config
+  labels:
+    release: {{ .Release.Name | quote }}
+    chart: "{{ .Chart.Name }}"
+    app: "{{ template "search.fullname" . }}"
+data:
+  host: "{{ template "search.redis.fullname" . }}-master"
+  port: "6379"
+  graph: "test"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: search-data-config
+  labels:
+    release: {{ .Release.Name | quote }}
+    chart: "{{ .Chart.Name }}"
+    app: "{{ template "search.fullname" . }}"
+data:
+  data_directory: "/opt/airflow/share/data"
+  input_sets: {{ .Values.config.input_sets }}
+  kgx_data_sets: {{ .Values.config.kgx_data_sets }}
+  normalizer_url: {{ .Values.config.annotation.normalizer_url | quote }}
+  synonymizer_url: {{ .Values.config.annotation.synonymizer_url | quote }}
+  annotator_type: {{ .Values.config.annotation.annotator_type | quote }}
+  annotator_monarch_url: {{ .Values.config.annotation.monarch.url | quote }}
+  annotator_sapbert_classification_url: {{ .Values.config.annotation.sapbert.classification_url | quote }}
+  annotator_sapbert_annotator_url: {{ .Values.config.annotation.sapbert.annotator_url | quote }}
+  annotator_sapbert_bagel_enabled: {{ .Values.config.annotation.sapbert.bagel.enabled | quote }}
+  annotator_sapbert_bagel_url: {{ .Values.config.annotation.sapbert.bagel.url | quote }}
+  annotator_sapbert_bagel_prompt: {{ .Values.config.annotation.sapbert.bagel.prompt | quote }}
+  annotator_sapbert_bagel_llm_model_name: {{ .Values.config.annotation.sapbert.bagel.llm_args.llm_model_name | quote }}
+  annotator_sapbert_bagel_llm_organization: {{ .Values.config.annotation.sapbert.bagel.llm_args.organization | quote }}
+  annotator_sapbert_bagel_llm_access_key: {{ .Values.config.annotation.sapbert.bagel.llm_args.access_key | quote }}
+  annotator_sapbert_score_threshold: {{ .Values.config.annotation.sapbert.score_threshold | quote }}
+  s3_access_key: {{ .Values.config.s3.access_key }}
+  s3_bucket: {{ .Values.config.s3.bucket }}
+  s3_host: {{ .Values.config.s3.host }}
+  s3_secret_key: {{ .Values.config.s3.secret_key }}
+  {{- if .Values.tranql.enabled }}
+  tranql_endpoint: "http://{{ template "search.tranql.fullname" . }}:{{ .Values.tranql.port }}{{ .Values.tranql.webPrefix }}/tranql/query?dynamic_id_resolution=true&asynchronous=false"
+  {{- else }}
+  tranql_endpoint: "{{.Values.tranql.externalTranql }}"
+  {{- end }}
+  node_to_queries_enabled: "{{ .Values.config.node_to_queries_enabled }}"
+  element_mappings: "{{ .Values.config.element_mappings }}"
+  lakefs_enabled: {{ .Values.config.lakefs.enabled | quote }}
+  lakefs_access_key_id: {{ .Values.config.lakefs.access_key }}
+  lakefs_secret_access_key: {{ .Values.config.lakefs.secret_key }}
+  lakefs_host: {{ .Values.config.lakefs.host }}
+  lakefs_branch: {{ .Values.config.lakefs.branch }}
+  lakefs_repo: {{ .Values.config.lakefs.repo }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "search.api.web.fullname" . }}-gunicorn-conf
+data:
+  uvicorn_custom.py: |-
+    from uvicorn.workers import UvicornWorker
+    class SubPathWorker(UvicornWorker):
+       CONFIG_KWARGS = {"root_path": "/search-api" }
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "search.api.web.fullname" . }}-program-study-mappings
+data:
+  program_study_mappings.json: |-
+    {{ .Values.config.program_study_mappings | toJson }}
+---

@@ -1,0 +1,40 @@
+{{- $webapp := .Values.cairnsWebapp -}}
+{{- if $webapp.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "search.api.web.fullname" . }}-cairns-webapp
+  labels:
+    app: {{ .Values.api.appName }}-cairns-webapp
+    {{- include "search.api.labels" . | nindent 4 }}
+spec:
+  replicas: {{ $webapp.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.api.appName }}-cairns-webapp
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.api.appName }}-cairns-webapp
+        {{- include "search.api.labels" . | nindent 8 }}
+    spec:
+      imagePullSecrets:
+        {{- toYaml .Values.api.deployment.imagePullSecrets | nindent 8 }}
+      containers:
+        - name: {{ include "search.api.web.fullname" . }}-cairns-webapp
+          image: {{ $webapp.image.repository }}:{{ $webapp.image.tag }}
+          imagePullPolicy: {{ .Values.api.image.pullPolicy }}
+          env:
+            - name: API_URL
+              value: {{ $webapp.config.api_url | quote }}
+            - name: PUBLIC_URL
+              value: {{ $webapp.root_path | quote }}
+            - name: APP_TITLE
+              value: {{ $webapp.config.app_title | quote }}
+            - name: SUBTITLE
+              value: {{ $webapp.config.subtitle | quote }}
+          ports:
+            - containerPort: {{ $webapp.apiPort }}
+          resources:
+            {{- toYaml $webapp.resources | nindent 12 }}
+{{- end }}
